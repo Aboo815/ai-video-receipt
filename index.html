@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Video Receipt: Seedance cost calculator with retakes</title>
+<meta name="description" content="What does a finished AI video really cost once you count retakes? Enter your shots, takes and rate, and get a receipt for Seedance 2.5 or 2.6.">
+<link rel="canonical" href="https://aboo815.github.io/ai-video-receipt/">
+<meta property="og:title" content="AI Video Receipt">
+<meta property="og:description" content="What your AI video really costs once retakes are counted.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aboo815.github.io/ai-video-receipt/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI Video Receipt","url":"https://aboo815.github.io/ai-video-receipt/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#dfe5e1;--ink:#17231d;--mut:#4d5c54;--paper:#fffef9;--line:#aebbb3;--acc:#b3261e;--field:#f3f6f4}
+@media(prefers-color-scheme:dark){:root{--bg:#17211c;--ink:#e8efea;--mut:#a5b5ac;--line:#43544a;--field:#202d26;--acc:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+h1{font-size:clamp(1.8rem,5vw,2.9rem);line-height:1.1;margin:0 0 10px;letter-spacing:-.02em;max-width:17ch;text-wrap:balance}
+header p{margin:0;color:var(--mut);max-width:52ch}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:1px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+#lang{flex:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:44px;margin-top:32px;align-items:start}
+label{display:block;font-weight:600;margin-bottom:18px}
+label span{display:block;margin-bottom:5px}
+label small{display:block;font-weight:400;color:var(--mut)}
+input[type=number],select{width:100%;font:inherit;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--ink)}
+.check span{margin:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 18px rgb(0 0 0/.18))}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#msg{min-height:1.6em;margin:8px 0 0;color:var(--mut)}
+section{max-width:68ch;margin-top:40px;border-top:1px solid var(--line);padding-top:22px}
+h2{font-size:1.25rem;margin:0 0 8px}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr);gap:24px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1 data-t="h1"></h1><p data-t="sub"></p></div><button id="lang" type="button"></button></header>
+<div class="grid">
+<form id="f" onsubmit="return false">
+  <div class="two">
+    <label><span data-t="model"></span><select id="m"><option value="25">Seedance 2.5</option><option value="26">Seedance 2.6</option></select></label>
+    <label><span data-t="res"></span><select id="r"><option value="720">720p</option><option value="1080">1080p</option></select></label>
+    <label><span data-t="shots"></span><input id="s" type="number" min="1" max="100000" step="1" value="12" inputmode="numeric"></label>
+    <label><span data-t="sec"></span><input id="d" type="number" min="4" max="30" step="1" value="5" inputmode="numeric"></label>
+  </div>
+  <label><span data-t="takes"></span><input id="k" type="number" min="1" max="100" step="1" value="5" inputmode="numeric"><small data-t="takesH"></small></label>
+  <label><span data-t="mine"></span><input id="p" type="number" min="0" max="100" step="any" placeholder="0.25" inputmode="decimal"><small data-t="mineH"></small></label>
+  <label class="check" id="dw"><input id="x" type="checkbox"><span><span data-t="draft"></span><small data-t="draftH"></small></span></label>
+</form>
+<div>
+  <canvas id="c" width="760" height="1080" role="img"></canvas>
+  <p id="live" aria-live="polite" style="margin:14px 0 0"></p>
+  <div class="act"><button class="main" id="save" type="button" data-t="save"></button><button id="copy" type="button" data-t="copy"></button></div>
+  <p id="msg" role="status"></p>
+</div>
+</div>
+<section><h2 data-t="q1"></h2><p data-t="a1"></p></section>
+<section><h2 data-t="q2"></h2><p data-t="a2"></p><p><a id="px" href="https://pricing.pxrouter.com/?utm_source=github_pages&utm_medium=tool&utm_campaign=ai_video_receipt" data-t="link"></a></p><p><a href="https://github.com/Aboo815/seedance-budget-skill" data-t="skill"></a></p></section>
+</main>
+<script>
+// USD per output second, 16:9, no reference video. Checked 2026-12-22.
+const P={"25":{official:{480:.1028,720:.2311,1080:.5686},value:{480:.0322,720:.0435,1080:.1107}},
+         "26":{official:{720:.2527,1080:.622},value:{720:.0589,1080:.1514}}};
+const T={
+en:{h1:"What did that AI video really cost?",sub:"The price per second is only half of it. Add the takes you threw away and print the receipt.",model:"Model",res:"Final resolution",shots:"Shots in the video",sec:"Seconds per shot",takes:"Takes per shot, including the keeper",takesH:"Most of the bill hides here.",mine:"What you pay now, USD per second (optional)",mineH:"Adds your own line to the receipt.",draft:"Draft at 480p, then render the keeper",draftH:"One extra final render per shot. Seedance 2.5 only.",save:"Save receipt image",copy:"Copy link to this receipt",
+q1:"How is this calculated?",a1:"Shots × seconds × takes × price per second. With 480p drafting on, every take is priced at 480p and each shot adds one final render. Prices are for 16:9 output with no reference video.",
+q2:"Where do the prices come from?",a2:"Official is the BytePlus list price. PxRouter value line is a third-party channel, not official direct access, so its reliability can differ: test your own prompts on a small top-up first. This tool is made by people who work with PxRouter. Prices checked 22 December 2026.",link:"Current PxRouter prices",skill:"Budget-capped Seedance skill for Claude Code and Codex",
+rc:"AI VIDEO RECEIPT",used:"seconds you keep",bin:"seconds in the bin",of:"official list price",val:"PxRouter value line",you:"your current rate",waste:"of official cost is retakes",note:"USD · prices checked 2026-12-22",thanks:"THANK YOU FOR ROLLING AGAIN",saved:"Image saved.",copied:"Link copied.",nocopy:"Couldn't copy. Use the address bar link.",lang:"中文",shot:"shots",take:"takes",dr:"480p drafts",live:(o,v,y)=>`Official: $${o}. PxRouter value line: $${v}.`+(y?` Your rate: $${y}.`:"")},
+zh:{h1:"这条 AI 视频到底花了多少钱？",sub:"每秒单价只是一半，把废掉的镜头也算进去，打一张小票看看。",model:"模型",res:"成片分辨率",shots:"整条视频的镜头数",sec:"每个镜头几秒",takes:"每个镜头抽几次（含最后用的那次）",takesH:"钱大多花在这里。",mine:"你现在的单价，美元/秒（可不填）",mineH:"填了会在小票上多一行。",draft:"先用 480p 试，满意后再出成片",draftH:"每个镜头多算一次成片，仅 Seedance 2.5 支持。",save:"保存小票图片",copy:"复制这张小票的链接",
+q1:"怎么算的？",a1:"镜头数 × 秒数 × 抽卡次数 × 每秒单价。勾选 480p 试镜后，每次都按 480p 计价，每个镜头再加一次成片。价格按 16:9、不带参考视频计算。",
+q2:"价格从哪来？",a2:"官方价是 BytePlus 公布的价格。PxRouter 低价线是第三方渠道，不是官方直连，稳定性可能不同，建议先小额测试。本工具由与 PxRouter 合作的人制作。价格核对于 2026 年 12 月 22 日。",link:"查看 PxRouter 最新价格",skill:"能设预算上限的 Seedance Skill（Claude Code / Codex）",
+rc:"AI 视频账单",used:"留下来的秒数",bin:"扔进垃圾桶的秒数",of:"官方价",val:"PxRouter 低价线",you:"你现在的单价",waste:"的钱花在重抽上（按官方价）",note:"美元 · 价格核对于 2026-12-22",thanks:"感谢再抽一次",saved:"图片已保存。",copied:"链接已复制。",nocopy:"没复制成功，请直接复制地址栏链接。",lang:"English",shot:"个镜头",take:"次",dr:"480p 试镜",live:(o,v,y)=>`官方价 $${o}，PxRouter 低价线 $${v}`+(y?`，你的单价 $${y}`:"")+"。"}};
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search);
+let L=q.get("lang")||((navigator.language||"").startsWith("zh")?"zh":"en");if(!T[L])L="en";
+for(const [k,i] of [["m","m"],["r","r"]])if([...$(i).options].some(o=>o.value===q.get(k)))$(i).value=q.get(k);
+for(const i of ["s","d","k","p"]){const v=q.get(i);if(v!==null&&v!==""&&isFinite(v)&&+v>0)$(i).value=v}
+$("x").checked=q.get("x")==="1";
+const num=(i,def)=>{const e=$(i),v=parseFloat(e.value);return isFinite(v)?Math.min(+e.max,Math.max(+e.min,v)):def};
+const money=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+function calc(){
+  const m=$("m").value,r=$("r").value,s=Math.round(num("s",1)),d=num("d",5),k=Math.round(num("k",1)),mine=num("p",0),draft=m==="25"&&$("x").checked;
+  const cost=t=>draft?s*d*(k*t[480]+t[r]):s*d*k*t[r];
+  const keep=s*d,made=draft?s*d*(k+1):s*d*k,o=cost(P[m].official),v=cost(P[m].value);
+  return{m,r,s,d,k,draft,keep,bin:made-keep,o,v,y:mine>0?made*mine:0,mine,w:Math.round((o-keep*P[m].official[r])/o*100)};
+}
+function draw(){
+  const t=T[L],a=calc(),c=$("c"),g=c.getContext("2d"),W=760;
+  const rows=[[t.of,a.o,0],[t.val,a.v,1]];if(a.y)rows.splice(1,0,[t.you+" $"+a.mine+"/s",a.y,0]);
+  const H=828+rows.length*74;c.height=H;
+  const F='ui-monospace,Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace';
+  g.fillStyle="#fffef9";g.beginPath();g.moveTo(0,16);
+  for(let x=0;x<W;x+=20){g.lineTo(x+10,0);g.lineTo(x+20,16)}
+  g.lineTo(W,H-16);for(let x=W;x>0;x-=20){g.lineTo(x-10,H);g.lineTo(x-20,H-16)}g.closePath();g.fill();
+  const tx=(s,x,y,z,w,al,col)=>{g.font=(w||400)+" "+z+"px "+F;g.textAlign=al||"left";g.fillStyle=col||"#17231d";g.fillText(s,x,y,W-100)};
+  const pair=(l,rr,y,z,w,col)=>{g.font=(w||400)+" "+z+"px "+F;const rw=g.measureText(rr).width;g.textAlign="left";g.fillStyle=col||"#17231d";g.fillText(l,50,y,W-120-rw);g.textAlign="right";g.fillText(rr,W-50,y)};
+  const dash=y=>{g.strokeStyle="#8b978f";g.lineWidth=2;g.setLineDash([9,8]);g.beginPath();g.moveTo(50,y);g.lineTo(W-50,y);g.stroke();g.setLineDash([])};
+  tx(t.rc,W/2,104,48,700,"center");
+  tx("Seedance "+(a.m==="25"?"2.5":"2.6")+" · "+a.r+"p"+(a.draft?" · "+t.dr:""),W/2,150,26,400,"center","#4d5c54");
+  dash(190);
+  tx(L==="zh"?`${a.s} ${t.shot} × ${a.d} 秒 × ${a.k} ${t.take}`:`${a.s} ${t.shot} × ${a.d}s × ${a.k} ${t.take}`,50,246,30);
+  pair(t.used,String(+a.keep.toFixed(1)),306,30);
+  pair(t.bin,String(+a.bin.toFixed(1)),356,30,700,"#b3261e");
+  dash(394);
+  let y=458;for(const [l,v,b] of rows){pair(l,"$"+money(v),y,b?36:32,b?700:400);y+=74}
+  dash(y-30);
+  tx(a.w+"%",W/2,y+92,110,700,"center","#b3261e");
+  tx(t.waste,W/2,y+140,28,400,"center");
+  dash(y+180);
+  tx(t.thanks,W/2,y+234,26,700,"center");
+  tx(t.note,W/2,y+276,22,400,"center","#4d5c54");
+  tx("aboo815.github.io/ai-video-receipt",W/2,y+312,22,400,"center","#4d5c54");
+  const lv=t.live(money(a.o),money(a.v),a.y?money(a.y):"");$("live").textContent=lv;c.setAttribute("aria-label",lv);
+}
+function url(){const u=new URL(location.origin+location.pathname);for(const i of ["m","r","s","d","k","p"])if($(i).value)u.searchParams.set(i,$(i).value);if($("x").checked)u.searchParams.set("x","1");u.searchParams.set("lang",L);return u.href}
+function text(){document.documentElement.lang=L==="zh"?"zh-CN":"en";document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[L][e.dataset.t]);$("lang").textContent=T[L].lang;draw()}
+$("f").addEventListener("input",()=>{const no=$("m").value!=="25";$("x").disabled=no;$("dw").style.opacity=no?.55:1;$("msg").textContent="";draw()});
+$("lang").onclick=()=>{L=L==="en"?"zh":"en";text()};
+$("save").onclick=()=>$("c").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ai-video-receipt.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$("msg").textContent=T[L].saved});
+$("copy").onclick=async()=>{const u=url();try{history.replaceState(null,"",u)}catch(e){}try{await navigator.clipboard.writeText(u);$("msg").textContent=T[L].copied}catch(e){$("msg").textContent=T[L].nocopy}};
+if($("m").value!=="25"){$("x").disabled=true;$("dw").style.opacity=.55}
+text();
+</script>
+</body>
+</html>

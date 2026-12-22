@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Video Receipt: Seedance cost calculator with retakes</title>
 <meta name="description" content="What does a finished AI video really cost once you count retakes? Enter your shots, takes and rate, and get a receipt for Seedance 2.5 or 2.6.">
-<link rel="canonical" href="https://aboo815.github.io/ai-video-receipt/">
+<link rel="canonical" href="https://tools.pxrouter.com/receipt/">
 <meta property="og:title" content="AI Video Receipt">
 <meta property="og:description" content="What your AI video really costs once retakes are counted.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://aboo815.github.io/ai-video-receipt/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI Video Receipt","url":"https://aboo815.github.io/ai-video-receipt/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta property="og:url" content="https://tools.pxrouter.com/receipt/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI Video Receipt","url":"https://tools.pxrouter.com/receipt/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
 :root{--bg:#dfe5e1;--ink:#17231d;--mut:#4d5c54;--paper:#fffef9;--line:#aebbb3;--acc:#b3261e;--field:#f3f6f4}
 @media(prefers-color-scheme:dark){:root{--bg:#17211c;--ink:#e8efea;--mut:#a5b5ac;--line:#43544a;--field:#202d26;--acc:#ff8a80}}
@@ -118,7 +118,7 @@ function draw(){
   dash(y+180);
   tx(t.thanks,W/2,y+234,26,700,"center");
   tx(t.note,W/2,y+276,22,400,"center","#4d5c54");
-  tx("aboo815.github.io/ai-video-receipt",W/2,y+312,22,400,"center","#4d5c54");
+  tx("tools.pxrouter.com/receipt",W/2,y+312,22,400,"center","#4d5c54");
   const lv=t.live(money(a.o),money(a.v),a.y?money(a.y):"");$("live").textContent=lv;c.setAttribute("aria-label",lv);
 }
 function url(){const u=new URL(location.origin+location.pathname);for(const i of ["m","r","s","d","k","p"])if($(i).value)u.searchParams.set(i,$(i).value);if($("x").checked)u.searchParams.set("x","1");u.searchParams.set("lang",L);return u.href}

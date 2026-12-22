@@ -1,6 +1,6 @@
 # AI Video Receipt
 
-**[Print your receipt](https://aboo815.github.io/ai-video-receipt/)** · [中文](https://aboo815.github.io/ai-video-receipt/?lang=zh)
+**[Print your receipt](https://tools.pxrouter.com/receipt/)** · [中文](https://tools.pxrouter.com/receipt/?lang=zh)
 
 What an AI video really costs once you count the takes you threw away. Enter shots, seconds and takes for Seedance 2.5 or 2.6, add the rate you pay now, and save the receipt as an image or share it as a link.
 
